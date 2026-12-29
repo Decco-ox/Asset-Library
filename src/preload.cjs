@@ -1,0 +1,11 @@
+'use strict';
+const {contextBridge,ipcRenderer,webUtils}=require('electron');
+const methods=['about','overview','browse','detail','edit','organise','jobs','jobReport','previousDetails','cancel','cancelReview','pick','accept','thumbnail','export','verify','open','work','capture','workEntries','studio','backup','recovery','storage','clearCards','saveCard','relink','publication','visual','tangents','restore','selectLibrary','handoff','launchBlender','receipts','plugin','reveal','help'];
+const api={};
+for(const k of methods)api[k]=(q={})=>ipcRenderer.invoke('library:'+k,q);
+api.movie=q=>ipcRenderer.invoke('library:movie',q);
+api.drop=(files,opts={})=>ipcRenderer.invoke('library:drop',{paths:Array.from(files,f=>webUtils.getPathForFile(f)),mode:opts.mode});
+api.startDrag=(token)=>ipcRenderer.send('library:drag',token);
+api.onProgress=fn=>{ipcRenderer.on('library:progress',(_,e)=>fn(e))};
+api.onError=fn=>{ipcRenderer.on('library:notice',(_,e)=>fn(e))};
+contextBridge.exposeInMainWorld('library',Object.freeze(api));

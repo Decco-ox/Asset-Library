@@ -1,0 +1,8 @@
+{
+  "name": "asset-library-2",
+  "productName": "Asset Library 2",
+  "version": "2.0.0-preview.4.1",
+  "main": "main.cjs",
+  "private": true,
+  "type": "module"
+}

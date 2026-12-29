@@ -1,0 +1,15 @@
+{
+  "FileVersion": 3,
+  "Version": 20001,
+  "VersionName": "2.0.0-preview.1",
+  "FriendlyName": "Asset Library 2",
+  "Category": "Editor",
+  "Description": "Review and accept a project-specific local transfer. Editor only.",
+  "CanContainContent": true,
+  "EnabledByDefault": true,
+  "SupportedTargetPlatforms": ["Win64"],
+  "Plugins": [
+    {"Name":"PythonScriptPlugin","Enabled":true},
+    {"Name":"EditorScriptingUtilities","Enabled":true}
+  ]
+}

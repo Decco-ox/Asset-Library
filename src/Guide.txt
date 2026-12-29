@@ -1,0 +1,225 @@
+ASSET LIBRARY 2
+Windows x64  /  2.0.0-preview.4.1  /  Local edition
+
+Start with Asset Library 2.exe at the top of the installation folder. Keep App,
+Blender, Settings and Library together. No account, internet connection or
+separate Blender install is required. Unreal Editor is optional. Keep the folder
+on a writable local NTFS drive. Avoid Program Files, a network drive or a
+synchronised folder. Access rights and long paths can affect background jobs.
+
+This build opens a separate local library with one sample, Hart House.
+Select its card to orbit the model. History contains the native Blender scene
+and an FBX version. The preview and thumbnail belong to the same asset.
+This sample uses copies with identifying file paths removed. The FBX reader
+flags material compatibility for review in the intended host application.
+
+Open original creates a working copy. Selecting a different library changes
+which catalogue the application works on. Leave this sample library selected
+while exploring. Keep your personal library and backups outside the source
+folder. Share only the reviewed source snapshot.
+
+ARCHIVE OR RESTORE
+
+Select a card. In the right panel, choose Archive beside Export. It hides the
+whole asset from active views, including all its versions. Every file, category,
+favourite, note and link is kept. This action does not free any disk space.
+
+Choose Undo in the message, or select Archived near the bottom left, select
+the asset and choose Restore. This works after a restart. For a batch, use
+Ctrl-click or Shift-click, choose Archive and check the count before confirming.
+Shift-click selects a range of up to 1,000 assets. A larger range leaves the
+previous selection in place. Use Home or End to reach either end of the grid.
+Alt+A focuses Archive or Restore. The Delete key in the grid offers Archive
+with a confirmation. There is no permanent delete command.
+
+IMPORT AND FIND
+
+1. Choose Import, press Ctrl+I or drop files from Explorer. For a multi-file
+   scene choose Import a project with all files. Select its entry file and a
+   dedicated parent folder containing its dependencies. This option preserves
+   the whole folder tree, including unrelated files in that folder. Check it
+   first. A folder scan groups model entry files with detected companions.
+2. Inspect the package count, byte size, duplicate choices and warnings. The
+   default skips duplicates. You can keep a separate record or add a version.
+   An archived match stays archived. Missing references require explicit
+   confirmation. The library does not follow network addresses or silently
+   reach outside the chosen root. If a referenced file lives elsewhere, set
+   up a complete project copy with correct relative paths and import that copy.
+3. Choose Import. Storage and verification finish independently of preview
+   creation. Use Activity at the top right for job status, reports and Cancel.
+   An unsupported file can still be stored and exported byte for byte.
+4. Use Ctrl+K to search across names, folders, tags, notes and revision names.
+   Filters can be saved. A match may come from a historical revision. Open
+   History to select the exact file to send or export. Choose Needs review
+   for unresolved dependencies, warnings or integrity problems.
+5. Add nested categories using + and the category menu. Move by dragging
+   or use Move. Collections allow an asset to appear in more than one group.
+   Use the star for Favourites. F2 opens details. Save changes commits notes,
+   licence, source, tags and project fields. Drafts are local to this profile.
+   History > Previous details lets you inspect and restore older field values.
+
+PRESERVATION AND REPAIR
+
+Needs review and its equivalent filter use one rule. It flags work to inspect,
+including warnings. A warning does not by itself indicate file damage. If
+a relative reference is missing, open Files > Locate missing files. Search a
+folder or choose a file. Resolve competing names yourself. Save a new version,
+inspect it and choose Make current only after checking it. A matching name
+alone cannot establish that a file is the original. For absolute references,
+linked projects, UDIMs or sequences, work in the authoring tool on a copy.
+
+A native BLEND shortcut is shown when the selected exchange revision has a
+Blender master. Use History > Compare to review two versions, including
+matching Blender inspections where available. Shared images, missing data and
+changed fingerprints are marked. Inspect or open both copies for a visual
+decision. Export always uses the selected revision and its captured files.
+
+Studio > Prepare compatible GLBs creates additional versions only on request.
+MikkTSpace tangents can improve normal mapping in third-party viewers. Vertices
+can split at seams. Review the validation result, skins and shading before
+choosing a copy. Unrelated warnings may remain. Keep native masters.
+
+PREVIEW AND INSPECT
+
+Select a card for its preview. Choose View in 3D on a still, double-click the
+card to enlarge, and use Escape to return. Drag to orbit or choose Pan or Zoom.
+With the 3D canvas focused, use arrows, +, - and Home. The layer button next
+to Expand has shading, normals, wireframe, floor grid, UV layout, model tree
+and morph names. UV lines are limited to 100,000 triangles for responsiveness.
+
+The role label distinguishes the selected source from a derived preview or
+a custom display. For a self-contained GLB the source is preferred. When
+both views exist, use the layer menu to compare them. Pick a named clip and
+press Play. Only one clip plays at a time. Use the rate, loop, timeline and
+skeleton controls. Some viewers trim extra skin weights. Look for warnings.
+
+A label reading GLB preview · Blender swatches means that the saved display
+had no base colours. The viewer uses matching native viewport colours. These
+are an approximation of procedural shaders. Choose the layer menu, then Show
+saved GLB colours to compare. Where only some colours are missing, Use Blender
+swatches is optional. Materials shows the swatches. A coloured card is kept
+for this session only. Custom displays and all stored files stay unchanged.
+
+Files lists the captured members, their hashes, dependency edges and validation
+reports. Use Verify now to re-read the files. A verified file has been checked
+against its stored digest. Reference checks cover recognised paths. A disabled
+script, missing add-on, absolute resource, renderer or application difference
+can still affect a scene. Review the host before committing to production.
+
+ORIGINALS, EDITS AND DELIVERY
+
+- Open original reconstructs a separate writable copy. A generated file may
+  say Open copy. A source BLEND is opened directly in the bundled Blender with
+  automatic scripts disabled. For unsupported types, use the revealed folder.
+  Treat native editor sessions as trusted tools. Only open files you trust.
+- Studio > Edit a working copy resumes that revision's unfinished checkout.
+  In Blender, save a native file normally. After importing an exchange file,
+  use File > Save as library working BLEND or Save As in that checkout.
+  Close the editor and choose History > Capture edits. Select the saved entry.
+  Changed files become a new child revision. A later current version is kept
+  if you edited an older base. Open History to inspect branches and compare.
+- Add version imports a new file. For a repaired project use Files > Add
+  repaired package. Make current changes only the active revision pointer.
+- Export creates a new folder. Files contains the selected revision's exact
+  captured paths and contents. Receipt.json records hashes, scope and
+  dependencies. Preserve the whole package. A proxy is never substituted.
+- Studio creates separate models, effects, material changes and derived
+  revisions. Use Inspect in Blender before assigning a mesh and material slot.
+  Starter rigs and effects require review. A rigid body is a Blender setting.
+  Conversion can bake modifiers, split meshes, change materials and remove
+  rig controls or clips. New Studio BLEND, FBX and GLB files are reopened in
+  a separate worker. Missing clips, unavailable images and detected reductions
+  in required fields block delivery. The checks are limited to the measured
+  properties. Inspect shading, motion and scale in the target application.
+  If conversion stops, choose History to review the report. Original export
+  stays available. For native scene reuse, prefer the original BLEND.
+- Compressed or specialised formats may have a still only. Support for USD,
+  Alembic, BVH, COLLADA, PLY and STL depends on the installed reader. For a
+  full native result use the file's compatible authoring application. If a
+  newer Blender writer is reported, avoid saving it in an older Blender.
+
+PREVIEW CONTROLS AND SEARCH
+
+Lighting & background adjusts the 3D view. Save turntable writes a silent
+WebM orbit of that preview to a new file. Studio > Blender material preview
+uses the bundled renderer on an isolated working copy. You can choose the
+render as a card. External scripts, unavailable plug-ins and missing images
+can change its appearance. Corrected cards are cached locally by revision.
+Settings > Storage shows working copies, previews, reuse and removable card
+cache. Clearing that cache leaves sources, working files and renders intact.
+Find similar uses local image and geometry features. Results are suggestions,
+not duplicate evidence. A missing thumbnail can limit coverage.
+
+BLENDER AND UNREAL EDITOR
+
+In the library Blender session, File > Publish to Asset Library 2 stages a
+copy of the complete saved scene state. In Integrations > Blender inbox,
+review the source and captured files before accepting. Publishing leaves
+the editor on its current path. Check uncaptured external dependencies.
+
+Integrations > Drag into Unreal prepares a file copy and its companions.
+Drag the tile to the Content Browser and check import options. A cancelled
+drag needs a fresh tile. The target editor controls its import result. For a
+recorded receipt, use the paired project workflow below.
+
+Integrations > Launch Blender session opens a dedicated session. Select a
+revision and use Send to Blender. Drag the prepared tile into its 3D viewport
+in Object Mode, or choose File > Accept Asset Library 2 transfer. Confirm the
+name and revision. A request is valid once for 15 minutes.
+
+Append copies a collection tree. Link uses a pinned revision that must remain
+at its location. Keep Pins on disk. Moving or restoring the library elsewhere
+may require relinking projects. World settings stay with the destination.
+Placement at the cursor or drop point is optional. To apply a texture, select
+one mesh and choose the slot, UV map and colour space. Review before saving.
+
+For Unreal Editor 5.9 select a closed, disposable project first. Add Unreal
+project plugin creates Plugins\AssetLibrary2 and Saved\AssetLibrary2\link.json
+in that project only. It will refuse to replace an existing installation.
+Enable Python Editor Script Plugin and Editor Scripting Utilities, then reopen.
+Choose Prepare Unreal transfer in the library. In the paired project choose
+Tools > Asset Library 2 > Review prepared transfer. Check the selection first.
+Static GLB, FBX and OBJ imports use a unique Content staging folder. Placement
+requires one static mesh and uses world origin. PNG or JPEG base colour is
+applied to one selected actor with one static mesh component. Inspect and save
+deliberately. Unsupported or skeletal assets require manual import and review.
+
+To disable the plugin, use the editor's Plugins panel. With the editor closed,
+keep a backup of the two project-local folders before moving them outside the
+project for rollback or a new pairing. Imported project content stays separate.
+Use Prepare a file drag or Export for other applications. External programs
+control the fidelity of their own importers. Keep dependencies with the file.
+
+BACK UP AND RECOVER
+
+Settings > Scheduled backups is off until you select a location. Choose a
+separate local drive, then verify the first point. Further backups run while
+the application is open and idle. Missed work runs on return. Failures are
+shown and retried. Turn off the schedule to pause, keeping all earlier points.
+Unchanged objects can share disk blocks between recovery points. Never edit
+these folders manually. Every seventh interval starts a new independent full
+copy. Keep a second offline backup and test it. A disk failure or edit to a
+shared backup object can affect more than one recovery point.
+
+Settings > Verify library checks manifests and stored content. Review failures
+in Activity. Settings > Back up copies the consistent catalogue, originals,
+dependencies, legacy records, display files, checkouts and pins to a new
+folder. Close editing sessions first. Use a separate drive. Keep an additional
+offline copy. Test a restore before an upgrade or an important editing session.
+
+Restore backup always creates a new folder. Use Settings > Open library to
+switch to it. On startup an offline or mismatched library requires an explicit
+choice. Reconnect the correct disk or restore a trusted backup. Preserve a
+damaged folder for investigation. Interrupted work is reported in Activity.
+
+Temporary transfers, quarantine, drafts, local pairing keys, external projects
+and unsaved editor changes are outside the backup. Backups contain private
+files and metadata. Protect them as you would the original material. There is
+no background cloud upload, automatic purge or retention policy.
+
+The optional Library Tools.exe --help lists command-line operations. Import
+defaults to a dry run. Close the desktop before a writer command. Keep App
+and Blender from the same checked build. Close the app and bundled Blender
+before updating. Build into a new folder for each version. Back up any work
+before switching to another build. Keep the previous folder until you have
+verified the new one and restored the data you need.

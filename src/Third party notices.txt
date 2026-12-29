@@ -1,0 +1,43 @@
+ASSET LIBRARY 2  /  Windows source distribution
+
+The build downloads or reads locally supplied runtime archives and produces
+an unsigned application for local use. Keep all notices with the software.
+Check the terms for each component before distributing compiled packages.
+
+Electron 45.8.2 for Windows x64
+https://releases.electronjs.org/release/v45.8.2
+See App\LICENSE and App\LICENSES.chromium.html for Electron and Chromium
+component notices. Its bundled Node.js and SQLite supply the local service.
+
+Blender 4.5.18 LTS for Windows x64
+https://download.blender.org/release/Blender4.5/
+https://download.blender.org/source/
+Blender Foundation and contributors. The official distribution is included as
+a separate executable with its data, scripts and licences. See Blender\copyright.txt
+and Blender\license. Integration scripts are supplied in readable Python form.
+
+Three.js r180 and examples
+https://github.com/mrdoob/three.js/tree/r180
+Local ES module imports, including GLTFLoader and OrbitControls. This build
+uses a local Map-based program cache in WebGLBindingStates. The reversible
+change and original checksum are in tools/three-geometry-keys.cjs in the
+source package.
+See App\resources\app\three\LICENSE.
+
+Lucide icon data
+https://lucide.dev/license
+See App\resources\app\lucide-license.txt. The application cube is drawn by
+the included launcher build tool.
+
+Khronos glTF Validator 2.0.0-dev.3.10
+https://github.com/KhronosGroup/glTF-Validator/releases
+The validator runs locally with external access restricted to supplied files.
+See App\resources\app\vendor\gltf-validator\LICENSE and NOTICES.
+
+The optional Unreal Editor project plugin uses the editor's Python integration.
+Unreal Editor and test projects are excluded. The Hart House sample has
+separate rights from the software. See README.md in the source repository.
+runtime-lock.json records versions and checksums.
+
+MikkTSpace WASM 1.1.1 by Don McCurdy. MIT license, bundled in App/resources/app/vendor/mikktspace/LICENSE.
+Source https://github.com/donmccurdy/mikktspace-wasm

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Library 2</title>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./ui.js"></script>
+</head>
+<body>
+<header id="titlebar"><img src="icon.png" width="21" height="21" alt=""><strong>Asset Library</strong><span id="catalogStatus" role="status" hidden></span></header>
+<nav id="sidebar" aria-label="Library">
+  <div class="side-section"><h2>Library</h2><div id="scope"></div></div>
+  <div id="tree-scroll">
+    <div class="side-heading"><h2>Categories</h2><button id="addFolder" class="bare" aria-label="New category" title="New category" data-icon="plus"></button></div>
+    <div id="tree"></div>
+    <div class="side-heading"><h2>Collections</h2><button id="addSet" class="bare" aria-label="New collection" title="New collection" data-icon="plus"></button></div>
+    <div id="sets"></div>
+    <div id="saved"></div>
+  </div>
+  <div id="side-end"><div id="archiveNav"></div><button class="navrow" id="settings"><i data-icon="settings"></i>Settings</button></div>
+</nav>
+<div id="toolbar" role="toolbar" aria-label="Browse and import">
+  <div class="searchbox"><i data-icon="search"></i><input id="search" aria-label="Search all revisions" placeholder="Search assets..." autocomplete="off" spellcheck="false"><button class="bare" id="clearSearch" title="Clear search" aria-label="Clear search" data-icon="x" hidden></button><kbd>Ctrl K</kbd></div>
+  <button id="filters" class="tool square" title="Filters and saved searches" aria-label="Filters" data-icon="sliders-horizontal"></button>
+  <div class="seg"><button id="gridBtn" aria-label="Grid view" aria-pressed="true"><i data-icon="grid-2x2"></i><span>Grid</span></button><button id="listBtn" aria-label="List view" aria-pressed="false"><i data-icon="list"></i><span>List</span></button></div>
+  <div id="sortBox"><label for="sort">Sort</label><select id="sort"><option value="variety">By category</option><option value="library">Library order</option><option value="name">Name (A-Z)</option><option value="reverse">Name (Z-A)</option><option value="newest">Newest first</option><option value="updated">Last changed</option><option value="size">Largest first</option></select></div>
+  <button class="primary" id="import"><i data-icon="import"></i>Import</button>
+  <div class="bar-end">
+    <button id="studio" title="Studio" aria-label="Studio"><i data-icon="layers"></i><span>Studio</span></button>
+    <button id="apps" title="Integrations" aria-label="Integrations"><i data-icon="link"></i><span>Integrations</span><i data-icon="chevron-down"></i></button>
+    <button id="jobs" class="square" data-icon="activity" title="Activity and reports" aria-label="Activity and reports"></button>
+  </div>
+</div>
+<main id="main">
+  <div id="context" hidden></div>
+  <div id="scroller" tabindex="0" aria-label="Assets" role="listbox" aria-multiselectable="true">
+    <div id="grid"></div>
+    <div id="empty" hidden></div>
+  </div>
+  <div id="multi" hidden></div>
+</main>
+<aside id="inspector" aria-label="Selected asset">
+  <div id="stage">
+    <div id="scene"></div>
+    <div id="poster"></div>
+    <div id="viewerTools">
+      <button class="bare" data-camera="orbit" aria-pressed="true" title="Orbit" aria-label="Orbit" data-icon="orbit"></button>
+      <button class="bare" data-camera="pan" title="Pan" aria-label="Pan" data-icon="hand"></button>
+      <button class="bare" data-camera="zoom" title="Zoom" aria-label="Zoom" data-icon="search"></button>
+      <button class="bare" data-camera="fit" title="Fit to view" aria-label="Fit to view" data-icon="scan-line"></button>
+    </div>
+    <button id="viewModes" class="bare" aria-label="Preview modes and model information" title="Shading, UVs, hierarchy and display model" data-icon="layers" hidden></button>
+    <button type="button" id="stopTurn" hidden>Stop turntable</button>
+    <div id="viewRole" hidden></div>
+    <button id="expand" class="bare" title="Expand preview" aria-label="Expand preview" data-icon="expand"></button>
+    <div id="viewCaption" hidden></div>
+    <div id="animation" hidden></div>
+  </div>
+  <div id="inspectorBody">
+    <div id="identity"></div>
+    <div id="tabs" class="tabs" role="tablist" aria-label="Asset information"></div>
+    <section id="panel" tabindex="0" role="tabpanel"></section>
+  </div>
+  <div id="unselected" hidden></div>
+</aside>
+<footer id="footer">
+  <div id="selection" role="status"></div><div id="activity" aria-live="polite"></div>
+  <div id="scaleBox"><i data-icon="smallgrid"></i><input id="scale" aria-label="Thumbnail size" type="range" min="128" max="300" step="4" value="168"><i data-icon="grid-2x2"></i></div>
+</footer>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<div id="menu" role="menu" hidden></div>
+<div id="toast" hidden></div>
+<div id="announce" class="sr" aria-live="polite" aria-atomic="true"></div>
+<div id="dropZone" hidden><div><i data-icon="import"></i><strong>Release to review files</strong><span>Original files stay where they are.</span></div></div>
+</body>
+</html>
