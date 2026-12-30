@@ -87,3 +87,7 @@ The original authors retain their rights. Their licences and notices apply to th
 The [component notices](src/Third%20party%20notices.txt) and [runtime list](runtime-lock.json) describe the separate Electron, Chromium and Blender distributions. Unreal Editor is optional. These runtimes and compiled launchers are outside this source archive.
 
 The build creates a local app and leaves the root licence files in the source folder. When distributing a build or an exported sample, carry over the applicable notices, licence texts and credits. Check the terms for any runtimes you redistribute.
+
+## Feedback
+
+If you try Asset Library, I'd love to hear what worked, what didn't, and what would make it more useful in your own workflow. Please [share your feedback in GitHub Issues](https://github.com/Decco-ox/Asset-Library/issues/new). For bugs, include the app version, Windows version, asset format and steps to reproduce. Screenshots are welcome if they don't contain private assets, paths or personal information.
