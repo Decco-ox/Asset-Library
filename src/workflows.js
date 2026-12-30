@@ -197,7 +197,7 @@ async function openWorking(edit=false,reveal=false){
 function compare(){return compareVersions(details(),inspect,s.meta.tools)}
 function renderMaterial(){
   const d=details(),r=d.revision,a=d.asset
-  const custom=d.members.some(m=>m.role==='display')
+  const custom=[...d.outputs,...d.members].some(m=>m.role==='display')
   const body=`<p>${html(a.name)} · r${r.seq} · ${html(r.ext.toUpperCase())}</p>
     <p>Render a transparent still from a verified copy in Blender Cycles. The worker uses a separate studio camera and lights. ${r.ext==='blend'?'This uses the native Blender material graphs.':'Materials are limited to what Blender can import from this format.'}</p>
     <div class="row">${select('size','Image size',[[512,'512 × 512'],[768,'768 × 768'],[1024,'1024 × 1024']],768)}
@@ -218,7 +218,7 @@ function studioMenu(target){
   const model=s.detail?.revision.kind==='model'
   menu(target,[['Create a model','box',()=>studio('Primitive'),s.meta.tools],['Create an effect','sparkles',()=>studio('Effect'),s.meta.tools],null,
     ['Edit a working copy','pencil',()=>openWorking(true),model],['Inspect in Blender','scan-line',()=>runStudio('Inspect'),model&&s.meta.tools],
-    ['Build 3D preview','eye',()=>runStudio('Preview'),model&&s.meta.tools],['Blender material preview…','swatch-book',renderMaterial,model&&s.meta.tools],['Prepare compatible GLBs…','layers',()=>prepareTangents(true)],null,
+    ['Build 3D preview','eye',()=>runStudio('Preview'),model&&s.meta.tools],['Build preview detail levels','layers',()=>runStudio('PreviewLevels'),model&&s.meta.tools],['Blender material preview…','swatch-book',renderMaterial,model&&s.meta.tools],['Prepare compatible GLBs…','layers',()=>prepareTangents(true)],null,
     ...[['Master','Blender master','layers'],['Optimise','Optimise mesh','triangle-right'],['Material','Material variation','paintbrush'],['Physics','Rigid body','box'],['Rig','Generate starter rig','bone'],['Animation','Animation','play']].map(([mode,label,g])=>[label,g,()=>studio(mode),model&&s.meta.tools])])
 }
 async function runStudio(mode,opts={},base=s.detail){
@@ -230,7 +230,7 @@ async function runStudio(mode,opts={},base=s.detail){
   const params={asset:asset?.id,rev:r?.id,mode,options:{...opts,applyAll:!!opts.applyAll},folder:opts.folder||s.folder,name:opts.name,label:opts.label,texture}
   try{
     const value=await call('studio',params)
-    if(['Inspect','Preview'].includes(mode)){
+    if(['Inspect','Preview','PreviewLevels'].includes(mode)){
       if(s.rev===r.id)await inspect(asset.id,r.id)
       if(mode==='Inspect')return report('Blender readback',asset.name+' · revision '+r.seq+' · '+value.report.blender+'. This is an inspection of the staged file.',value.report)
       return toast(value.message)

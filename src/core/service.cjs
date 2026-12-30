@@ -1,4 +1,5 @@
 'use strict';
+const {currentLevel}=require('./preview-levels.cjs');
 const {Library,onlySource,errMsg}=require('./library.cjs');
 const {fs,f,path,check,clock,id,hash,key,at,inside,resolveChecked,stamp,verify,writeNew,mkdir}=require('./files.cjs');
 const {webImages,ext}=require('./resolver.cjs');
@@ -49,6 +50,7 @@ function mediaObject(asset,rev,role){
     return [current('display')||current('preview'),'glb'];
   }
   if(role==='proxy')return [current('display')||current('preview'),'glb'];
+  if(role==='lod-basic'||role==='lod-standard')return [currentLevel(lib.detail(asset,rev),role),'glb'];
   throw Error('Image or scene is not available');
 }
 async function media(q){

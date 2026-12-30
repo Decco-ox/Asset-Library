@@ -335,3 +335,11 @@ label.field :is(select,textarea,input){width:100%;color:var(--fg);background:#1d
 #simGrid button:hover{border-color:var(--accent,#ff9d51)}
 #apps.has-publication{border-color:#e99b51;box-shadow:inset 0 -2px #ef9841}
 #inboxNew{display:grid;gap:10px}
+
+#previewDetail{position:absolute;left:10px;bottom:8px;z-index:2;display:flex;gap:2px;padding:2px;border-radius:6px;background:#1d1d20dc;border:1px solid #ffffff30}
+#previewDetail[hidden]{display:none}
+#previewDetail button{height:24px;font-size:10.5px;padding:0 6px;background:transparent;color:#ddd;border:0;border-radius:4px;white-space:nowrap}
+#previewDetail button[aria-pressed=true]{color:#ffcf9d;background:#ffffff20}
+#previewDetail button:disabled{opacity:.38;cursor:default}
+
+#previewStats{align-self:center;padding:0 5px 0 7px;margin-left:3px;border-left:1px solid #ffffff30;color:#eee;font-size:10.5px;white-space:nowrap;font-variant-numeric:tabular-nums}

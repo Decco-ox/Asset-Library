@@ -1,5 +1,6 @@
 import {applyLook,editLook,startTurn,isTurning,stopTurn,recordTurn} from './look.js'
 import * as T from './three/build/three.module.min.js'
+import {releaseScene,prepareScene,fitDistance,setSceneShading,previewMaterialDetails,selectPreview,previewIdentity,relevantLevels,levelSignature,autoPreviewLevel} from './preview-scene.js'
 import {needsSwatches,previewSwatches} from './native-colours.js'
 import {OrbitControls} from './three/examples/jsm/controls/OrbitControls.js'
 import {GLTFLoader} from './three/examples/jsm/loaders/GLTFLoader.js'
@@ -12,19 +13,7 @@ manager.setURLModifier(url=>{
   return url
 })
 const loader=new GLTFLoader(manager)
-function release(root){
-  if(!root)return
-  const disposed=new Set()
-  root.traverse(n=>{
-    n.geometry?.dispose();n.skeleton?.dispose()
-    for(const m of [n.material||[]].flat()){
-      if(disposed.has(m))continue
-      for(const t of Object.values(m))if(t?.isTexture&&!disposed.has(t)){t.dispose();t.source?.data?.close?.();disposed.add(t)}
-      m.dispose();disposed.add(m)
-    }
-  })
-  root.removeFromParent()
-}
+const detailBar=$('previewDetail')
 function makeView(){
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance',preserveDrawingBuffer:false})
   const canvas=renderer.domElement
@@ -50,7 +39,7 @@ function makeView(){
     m.position.set(x,y,z);m.lookAt(0,0,0);room.add(m)
   }
   const pm=new T.PMREMGenerator(renderer),env=pm.fromScene(room,.035,.1,30)
-  scene.environment=env.texture;scene.environmentIntensity=.6;pm.dispose();release(room)
+  scene.environment=env.texture;scene.environmentIntensity=.6;pm.dispose();releaseScene(room)
   const guide=new T.GridHelper(8,32,0xd89055,0xa3a0a2)
   guide.material.transparent=true;guide.material.opacity=.52;guide.material.depthWrite=false;guide.visible=false;scene.add(guide)
   const floor=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({transparent:true,depthWrite:false,
@@ -70,13 +59,7 @@ function makeView(){
     if(!resource)return
     const dir=new T.Vector3(.78,.46,1.23).normalize()
     camera.position.copy(dir).multiplyScalar(6);camera.lookAt(0,0,0);camera.updateMatrixWorld()
-    const {min,max}=resource.box
-    let distance=0
-    for(const x of [min.x,max.x])for(const y of [min.y,max.y])for(const z of [min.z,max.z]){
-      const pt=new T.Vector3(x,y,z).applyQuaternion(camera.quaternion.clone().invert())
-      distance=Math.max(distance,pt.z+Math.max(Math.abs(pt.x)/camera.aspect,Math.abs(pt.y))/Math.tan(T.MathUtils.degToRad(camera.fov*.5)))
-    }
-    camera.position.copy(dir).multiplyScalar(distance*1.12)
+    camera.position.copy(dir).multiplyScalar(fitDistance(resource.box,camera))
     controls.target.set(0,0,0);controls.update();resource.changed=false;render()
   }
   controls.addEventListener('change',render)
@@ -104,11 +87,11 @@ function clearModel(){
   if(resource){
     resource.mixer?.stopAllAction();resource.mixer?.uncacheRoot(resource.source)
     shade('solid',false);viewer.guide.visible=false
-    release(resource.helper);release(resource.object);resource=null
+    releaseScene(resource.helper);releaseScene(resource.object);resource=null
     viewer.floor.visible=false;viewer.renderer.renderLists.dispose();viewer.renderer.clear()
   }
   tools.hidden=true;animation.hidden=true;animation.innerHTML='';caption.hidden=true
-  $('viewModes').hidden=true;$('viewRole').hidden=true;poster.ondblclick=null
+  $('viewModes').hidden=true;$('viewRole').hidden=true;$('viewRole').removeAttribute('title');detailBar.hidden=true;poster.ondblclick=null
 }
 function fallback(message){
   sceneBox.hidden=true;poster.hidden=false;tools.hidden=true
@@ -208,17 +191,40 @@ export function clear(){
   serial++;abort?.abort();last=null;clearModel();poster.innerHTML=''
   if(stage.classList.contains('expanded'))$('expand').click()
 }
-export async function show(d,force=false,display=false){
+function showLevelButtons(d,r,alternate){
+  const choices=relevantLevels(d,alternate)
+  detailBar.hidden=alternate||r.clips.length>0||r.hasSkin
+  if(detailBar.hidden)return
+  const stats=document.getElementById('previewStats')
+  stats.textContent=number(r.triangles)+' tris · '+(r.bytes/1048576).toFixed(1)+' MiB'+(r.choice==='auto'?' · '+({basic:'Basic',standard:'Std',full:'Full'}[r.level]):'')
+  stats.title='Loaded preview geometry and GLB file size; does not measure frame rate or GPU memory.'
+  for(const b of detailBar.querySelectorAll('button')){
+    const k=b.dataset.detail,entry=choices[k]
+    b.disabled=k==='auto'?!choices.basic&&!choices.standard:k!=='full'&&!entry
+    b.setAttribute('aria-pressed',String(k===r.choice))
+    b.title=entry?number(entry.report.triangles)+' triangles; '+(entry.bytes/1048576).toFixed(1)+' MiB':k==='full'?'Complete interactive model':k==='auto'?'Choose a saved detail level based on model size and triangles. Never edits the original.':'Build preview detail levels in Studio'
+  }
+  detailBar.onclick=e=>{
+    const b=e.target.closest('[data-detail]')
+    if(!b||b.disabled||b.dataset.detail===resource?.choice)return
+    const pose={position:viewer.camera.position.clone(),target:viewer.controls.target.clone()}
+    show(d,true,alternate,b.dataset.detail,pose).catch(err=>toast(err.message,[],true))
+  }
+}
+export async function show(d,force=false,display=false,level='full',pose=null){
   const {asset:a,revision:r}=d
-  const output=d.outputs.find(t=>t.role==='preview')
   const stillImage=d.outputs.find(t=>t.role==='render')
-  if(!force&&last?.revision.id===r.id&&last?.outputs.find(o=>o.role==='preview')?.id===output?.id&&last?.outputs.find(o=>o.role==='render')?.id===stillImage?.id)return
+  if(!force&&last?.revision.id===r.id&&previewIdentity(last)===previewIdentity(d)&&levelSignature(last)===levelSignature(d)&&last?.outputs.find(o=>o.role==='render')?.id===stillImage?.id)return
   abort?.abort();abort=new AbortController();const {signal}=abort
   const seq=++serial;last=d;clearModel()
   const thumb=stillImage||d.members.find(i=>i.role==='thumb')||d.outputs.find(t=>t.role==='thumb')
   const image=r.kind==='image'&&['png','jpg','jpeg','bmp','webp','gif'].includes(r.ext)
   const direct=!display&&['glb','gltf'].includes(r.ext)&&r.info.playable
-  const proxy=d.members.find(i=>i.role==='display')||output||d.members.find(i=>i.role==='preview')
+  const proxy=selectPreview(d)
+  const choice=level
+  if(level==='auto')level=autoPreviewLevel(d,display)
+  const selectedLevel=relevantLevels(d,display)[level]
+  if(!selectedLevel)level='full'
   poster.hidden=false;poster.innerHTML=icon(r.kind==='model'?'box':'file-text')
   if(thumb||image){
     const pic=new Image();pic.className='poster-img';pic.alt=a.name;pic.draggable=false
@@ -241,34 +247,37 @@ export async function show(d,force=false,display=false){
   sceneBox.hidden=false;caption.hidden=false;caption.textContent='Loading 3D view...'
   try{
     viewer??=makeView()
-    const response=await fetch(media(a.id,r.id,display?'proxy':'scene'),{signal})
+    const response=await fetch(media(a.id,r.id,selectedLevel?'lod-'+level:display?'proxy':'scene'),{signal})
     if(!response.ok)throw Error('Check Files or use Studio to build a new display preview.')
     const bytes=await response.arrayBuffer();if(seq!==serial)return
-    const native=needsSwatches(r,proxy,direct)?call('detail',{id:a.id,rev:r.id,viewport:true,previewHash:proxy.hash}).catch(()=>[]):[]
+    const native=level==='full'&&needsSwatches(r,proxy,direct)?call('detail',{id:a.id,rev:r.id,viewport:true,previewHash:proxy.hash}).catch(()=>[]):[]
     const [model,raw]=await Promise.all([loader.parseAsync(bytes,''),native])
-    if(seq!==serial){release(model.scene);return}
+    if(seq!==serial){releaseScene(model.scene);return}
     let palette=null
     if(raw?.length)try{palette=previewSwatches(model,raw)}catch{ /* The saved preview remains available. */ }
-    const object=new T.Group();object.add(model.scene)
-    const bounds=new T.Box3().setFromObject(object,true)
-    if(bounds.isEmpty()){release(object);throw Error('No visible mesh in this preview')}
-    const size=bounds.getSize(new T.Vector3()),s=2.7/Math.max(1e-7,size.x,size.y,size.z)
-    object.scale.setScalar(s);object.position.copy(bounds.getCenter(new T.Vector3())).multiplyScalar(-s)
-    object.updateMatrixWorld(true);const box=bounds.clone().applyMatrix4(object.matrixWorld)
+    const {object,bounds,size,factor:s,box}=prepareScene(model.scene)
+    if(bounds.isEmpty()){releaseScene(object);throw Error('No visible mesh in this preview')}
     viewer.scene.add(object);viewer.floor.visible=true
     viewer.floor.position.set(0,box.min.y-.012,0);viewer.floor.scale.set(Math.max(.4,size.x*s*.76),Math.max(.4,size.z*s*.8),1)
     let hasSkin=false;object.traverse(t=>{if(t.isSkinnedMesh)hasSkin=true})
-    resource={object,source:model.scene,box,hasSkin,clips:model.animations,playing:false,display:!direct,originals:new Map(),shading:'solid',sourceSize:size,palette,rev:r.id}
+    let triangles=0;object.traverse(n=>{if(n.isMesh){const g=n.geometry;triangles+=Math.floor((g.index?.count||g.getAttribute('position')?.count||0)/3)*(n.isInstancedMesh?n.count:1)}})
+    resource={object,source:model.scene,box,hasSkin,clips:model.animations,playing:false,display:!direct,originals:new Map(),shading:'solid',sourceSize:size,palette,rev:r.id,level,choice:choice==='auto'?'auto':level,triangles,bytes:bytes.byteLength}
     const savedThumb=!!thumb
     if(savedThumb&&palette?.automatic)palette.set(true)
     viewer.guide.position.y=box.min.y-.016
     $('viewModes').hidden=false
     $('viewRole').textContent=direct?(r.recipe.generated?'Derivative':'Source')+' · '+r.ext.toUpperCase():proxy?.role==='display'?'Custom display':'Preview · GLB'
     if(palette?.enabled)$('viewRole').textContent='GLB preview · Blender swatches'
+    const materialDetails=previewMaterialDetails(model,r.ext)
+    $('viewRole').title=materialDetails.description
+    if(materialDetails.baked&&materialDetails.count&&!direct)$('viewRole').textContent='Preview · Baked colours'
+    if(selectedLevel){$('viewRole').textContent='Preview · '+(level==='basic'?'Basic':'Standard');$('viewRole').title='Reduced display only. '+number(selectedLevel.report.triangles)+' triangles. Full and source are unchanged.'}
     $('viewRole').hidden=false
     poster.hidden=true;tools.hidden=false;caption.hidden=true
     viewer.resize();viewer.fit();setCamera('orbit');bindAnimation(resource)
-    if(!display)thumbnail(d)
+    if(pose){viewer.camera.position.copy(pose.position);viewer.controls.target.copy(pose.target);viewer.controls.update();resource.changed=true;viewer.render()}
+    showLevelButtons(d,resource,display)
+    if(!display&&level==='full')thumbnail(d)
     if(!savedThumb&&palette?.automatic){
       palette.set(true);$('viewRole').textContent='GLB preview · Blender swatches';viewer.render()
     }
@@ -295,13 +304,7 @@ function togglePalette(r){
 }
 function shade(kind,render=true){
   const r=resource;if(!r)return
-  for(const [mesh,material] of r.originals)mesh.material=material
-  r.originals.clear();r.override?.dispose();r.override=null
-  r.shading=kind
-  if(kind!=='solid'){
-    r.override=kind==='wire'?new T.MeshBasicMaterial({color:0xffe6c7,wireframe:true,side:T.DoubleSide}):new T.MeshNormalMaterial({side:T.DoubleSide})
-    r.source.traverse(n=>{if(n.isMesh){r.originals.set(n,n.material);n.material=r.override}})
-  }
+  setSceneShading(r,kind)
   viewer.floor.visible=kind==='solid'
   if(render)viewer.render()
 }
@@ -379,7 +382,7 @@ function uvView(){
 }
 $('viewModes').onclick=()=>{
   const r=resource,d=last;if(!r||!d)return
-  const hasProxy=!!d.members.find(m=>m.role==='preview'||m.role==='display')||d.outputs.some(o=>o.role==='preview')
+  const hasProxy=!!selectPreview(d)
   const original=d.revision.info.playable
   const item=(id,label)=>[label,r.shading===id?'check':'box',()=>shade(id)]
   menu($('viewModes'),[$('viewRole').textContent,item('solid','Shaded'),item('wire','Wireframe'),item('normals','Surface normals'),
@@ -435,11 +438,9 @@ async function nextCard(){
     if(!response.ok||+response.headers.get('Content-Length')>60*1024*1024){await response.body?.cancel();return}
     const bytes=await response.arrayBuffer();if(!element.isConnected)return
     const model=await loader.parseAsync(bytes,'')
-    object=new T.Group();object.add(model.scene)
-    const bounds=new T.Box3().setFromObject(object,true)
-    if(bounds.isEmpty())return
-    const sphere=bounds.getBoundingSphere(new T.Sphere()),s=1/Math.max(1e-9,sphere.radius)
-    object.position.copy(sphere.center).multiplyScalar(-s);object.scale.setScalar(s);object.updateMatrixWorld(true)
+    const prepared=prepareScene(model.scene,'card')
+    object=prepared.object
+    if(prepared.bounds.isEmpty())return
     cardView??=cardScene()
     const {renderer,scene,camera}=cardView
     scene.add(object)
@@ -449,29 +450,26 @@ async function nextCard(){
     const ok=await call('thumbnail',{id,rev,png})
     if(ok)window.dispatchEvent(new CustomEvent('thumb-ready',{detail:{id,rev}}))
   }catch(e){console.warn('Original retained. Card preview was not generated. '+e.message)}
-  finally{if(object)release(object);cardView?.renderer.renderLists.dispose();filling=false;fillTimer=setTimeout(nextCard,170)}
+  finally{if(object)releaseScene(object);cardView?.renderer.renderLists.dispose();filling=false;fillTimer=setTimeout(nextCard,170)}
 }
 
 
 // A temporary still for revision comparison and similarity. No catalogue write.
 export async function comparisonStill(d,signal){
   const r=d.revision
-  if(!r.info.playable&&![...d.members,...d.outputs].some(x=>['preview','display'].includes(x.role)))throw Error('No scene')
+  if(!r.info.playable&&!selectPreview(d))throw Error('No scene')
   const response=await fetch(media(d.asset.id,r.id,'scene'),{signal})
   if(!response.ok||Number(response.headers.get('Content-Length'))>60*1024**2){await response.body?.cancel();throw Error('No bounded comparison preview')}
   const model=await loader.parseAsync(await response.arrayBuffer(),'')
-  const object=new T.Group();object.add(model.scene)
+  const {object,bounds}=prepareScene(model.scene,'card')
   try{
     signal?.throwIfAborted()
-    const box=new T.Box3().setFromObject(object,true)
-    if(box.isEmpty())throw Error('No visible geometry')
-    const sphere=box.getBoundingSphere(new T.Sphere()),factor=1/Math.max(sphere.radius,1e-9)
-    object.position.copy(sphere.center).multiplyScalar(-factor);object.scale.setScalar(factor);object.updateMatrixWorld(true)
+    if(bounds.isEmpty())throw Error('No visible geometry')
     cardView??=cardScene()
     const {scene,camera,renderer}=cardView
     scene.add(object);camera.position.set(.68,.46,1.22).normalize().multiplyScalar(3.75);camera.lookAt(0,0,0)
     renderer.render(scene,camera)
     return renderer.domElement.toDataURL('image/webp',.91)
-  }finally{release(object);cardView?.renderer.renderLists.dispose()}
+  }finally{releaseScene(object);cardView?.renderer.renderLists.dispose()}
 }
 

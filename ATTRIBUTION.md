@@ -16,7 +16,7 @@ The grant covers Decco-ox’s Hart House model, the supplied versions and visual
 | --- | --- |
 | [HartHouse.blend](samples/hart-house/HartHouse.blend) | Native scene. Cleared the file picker’s directory and filename fields, then recompressed the file. |
 | [HartHouse.fbx](samples/hart-house/HartHouse.fbx) | Exchange version. Replaced the absolute authoring path with a relative reference. |
-| [preview.glb](samples/hart-house/preview.glb) | Interactive derivative. The existing preview was retained byte for byte. |
+| [preview.glb](samples/hart-house/preview.glb) | Interactive derivative. Visible preview geometry and UV accessors retained; 66 render-hidden collision guides omitted from display only; 28 base-colour texture maps rasterised from the native Blender UV material graphs, stripped of optional JPEG metadata and embedded without re-encoding. No original Blender or FBX file changed. |
 | [thumbnail.png](samples/hart-house/thumbnail.png) | Rendered artwork. Removed EXIF and render metadata while retaining the image data. |
 | [Application screenshot](docs/preview.png) | Shows the Hart House model and thumbnail in Asset Library 2. The credit covers the Hart House artwork and Decco-ox’s rights in the screenshot. |
 

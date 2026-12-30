@@ -46,6 +46,7 @@
 !/src/bridge/Unreal/Content/Python/init_unreal.py
 !/src/bridge/blender.py
 !/src/compare.js
+!/src/catalogue-layout.js
 !/src/core/catalog.cjs
 !/src/core/cli.cjs
 !/src/core/converter.cjs
@@ -56,6 +57,7 @@
 !/src/core/library.cjs
 !/src/core/maintenance.cjs
 !/src/core/publish.cjs
+!/src/core/preview-levels.cjs
 !/src/core/recovery.cjs
 !/src/core/relink.cjs
 !/src/core/render-check.cjs
@@ -77,6 +79,7 @@
 !/src/package.json
 !/src/preload.cjs
 !/src/preview.js
+!/src/preview-scene.js
 !/src/style.css
 !/src/three/LICENSE
 !/src/three/build/three.core.min.js
@@ -108,9 +111,18 @@
 !/tests/core.test.cjs
 !/tests/crash-child.cjs
 !/tests/sample.test.cjs
+!/tests/preview-scene.test.cjs
+!/tests/catalogue-layout.test.cjs
 !/tools/Icon.cs
 !/tools/Launcher.cs
 !/tools/WorkerHost.cs
 !/tools/seed.cjs
+!/tools/refresh-hart-preview.cjs
+!/tools/raster-hart-textures.py
+!/tools/bake-preview-glb.cjs
 !/tools/three-geometry-keys.cjs
 !/tools/verify-share.cjs
+!/src/worker/preview_lod.py
+!/src/worker/preview_image.py
+!/tests/preview-image.test.py
+!/tools/jpeg-safe.cjs

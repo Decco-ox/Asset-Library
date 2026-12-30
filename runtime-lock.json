@@ -1,6 +1,6 @@
 {
   "product": "Asset Library 2",
-  "version": "2.0.0-preview.4.1",
+  "version": "2.0.0-preview.4.3",
   "platform": "win32-x64",
   "schema": 2,
   "networkRequired": false,

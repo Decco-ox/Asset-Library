@@ -10,7 +10,7 @@ using System.Text;
 [assembly: AssemblyDescription("Standalone 3D asset library and verified working copies")]
 [assembly: AssemblyVersion("2.0.0.5")]
 [assembly: AssemblyFileVersion("2.0.0.5")]
-[assembly: AssemblyInformationalVersion("2.0.0-preview.4.1")]
+[assembly: AssemblyInformationalVersion("2.0.0-preview.4.3")]
 
 public static class StartLibrary {
     [STAThread]

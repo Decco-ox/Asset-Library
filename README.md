@@ -4,7 +4,7 @@ A local Windows desktop app for organising 3D assets. Import a model, inspect it
 
 ![Asset Library displaying the Hart House card, an interactive model and the Archive action](docs/preview.png)
 
-**Preview 4.1 · Windows x64 · One sample**
+**Preview 4.3 candidate · Windows x64 · One sample**
 
 [Application source and docs · MIT](LICENSE)  ·  [Hart House by Decco-ox · CC BY 4.0](ATTRIBUTION.md)  ·  [Third-party notices](src/Third%20party%20notices.txt)
 
@@ -38,12 +38,27 @@ Existing destinations are refused. The cache and app stay outside the checkout. 
 | --- | --- |
 | [HartHouse.blend](samples/hart-house/HartHouse.blend) | Native scene with 193 objects, including 12 cameras and 10 lights |
 | [HartHouse.fbx](samples/hart-house/HartHouse.fbx) | Second revision for interchange, with 171 mesh objects |
-| [preview.glb](samples/hart-house/preview.glb) | Self-contained interactive preview shared by both revisions |
+| [preview.glb](samples/hart-house/preview.glb) | Self-contained interactive preview with baked base-colour maps, shared by both revisions |
 | [thumbnail.png](samples/hart-house/thumbnail.png) | Rendered image for the card |
 
-The sample contains two versions of one asset. The Blender file browser history was cleared, the FBX source path was made relative and identifying PNG metadata was removed. The binary GLB preview is unchanged. Exports reproduce the files supplied here. FBX material mapping varies across applications, and the app keeps that compatibility warning visible. Use the Blender revision for the original scene structure and lighting.
+The sample contains two versions of one asset. The Blender file browser history was cleared, the FBX source path was made relative and identifying PNG metadata was removed. The interactive GLB retains the original visible preview geometry, omits 66 render-hidden collision guides from the display, and now includes 28 baked UV base-colour maps derived from the original Blender materials. Optional JPEG metadata and comments have been stripped without re-encoding the pixels. The preview is still a representation: lighting, bump and arbitrary native shader effects may differ from Blender. Exports reproduce the files supplied here. FBX material mapping varies across applications, and the app keeps that compatibility warning visible. Use the Blender revision for the original scene structure and lighting.
 
 See the [user guide](src/Guide.txt) for imports, recovery, backups, Blender and the optional Unreal Editor integration.
+
+## Preview quality levels
+
+Full is the default. In Studio choose **Build preview detail levels** on a static model with a verified self-contained GLB preview. The Hart House sample supports this operation; build its levels once to enable the four buttons. Basic and Standard are generated in the restricted Blender worker, checked for triangle count, file size, model bounds and glTF validity, and saved as display-only representations. Neither changes the source, Full preview, export, or thumbnail. A failed or non-beneficial reduction leaves the existing preview untouched. Animated, morphing, specialised, already-small or oversized models retain Full. Both input and output must pass the glTF validator; reductions have bounded model and decoded-texture budgets.
+
+In the viewport choose Basic, Standard, Full or Auto. Auto is opt-in: it selects an already-built level from measured Full complexity (Basic at 250,000 triangles or 35 MiB, Standard at 100,000 triangles or 10 MiB; otherwise Full). The readout describes actual model triangles and loaded file size, not measured frame rate or VRAM. Switching retains the camera. Reduced models can omit fine architectural details and use smaller textures; inspect Full when examining individual features. Hart House has a reviewed specific roof simplification; other static meshes use component-level topology and bidirectional surface-error checks and retain Full when useful reduction cannot be established.
+## Existing Hart House library
+
+This candidate fixes a fresh sample. An existing catalogue retains its sealed preview member and does not update merely by installing the new code. After closing Asset Library and making a verified backup, the optional maintenance command can attach the reviewed display separately to a matching Hart House revision. It accepts only the exact previously released preview fingerprint and refuses a different custom display or wrong library identity. Test on a diagnostic copy first.
+
+```powershell
+node tools/refresh-hart-preview.cjs --apply 'D:\AssetLibraryTest\Library' '<expected-library-uuid>'
+```
+
+The display is not exported as the original. The native Blender and FBX bytes, revision seals, and older preview members remain intact. This tool is restricted to the matching Hart House preview; it is not an arbitrary material converter. The source UV colour raster and GLB embedding scripts are in tools; they require the original .blend and pre-update texture-free GLB from the preserved earlier release.
 
 ## Verify the release
 
@@ -52,7 +67,7 @@ Node.js 24.24.0 was used for these checks. No npm install is required. Run the s
 ```powershell
 node tools/verify-share.cjs
 node tools/three-geometry-keys.cjs
-node --test tests/core.test.cjs tests/sample.test.cjs
+node --test tests/core.test.cjs tests/sample.test.cjs tests/preview-scene.test.cjs tests/catalogue-layout.test.cjs
 ```
 
 The first command compares files with [SHA256SUMS](SHA256SUMS) and rejects unexpected files, links or changed content. It checks consistency with this snapshot. Verify the archive against a trusted external checksum for provenance. The tests create disposable fixtures in `workbench` and the OS temporary directory.

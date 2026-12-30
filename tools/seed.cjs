@@ -9,7 +9,7 @@ const sample = path.join(project, 'samples', 'hart-house');
 const approved = Object.freeze({
   'HartHouse.blend': '5303adbb48e63872ff7e96baf85792c7d139835357e02e52f6e98eb1a99ac447',
   'HartHouse.fbx': '3478b997d2176826db22cf70c1ac0e25edfc5ea2af8add0a181459a2dd7c1f2a',
-  'preview.glb': '1919492ea12ee4fb79a68b3132d9ebc2fe857bd1043cd147188e15b9d8ce80c3',
+  'preview.glb': '11907b79ef91b4c0d37856b87feb9c4fda6d04a51b2d2d2c17e4cf0cee1f76fd',
   'thumbnail.png': '575bc292f26fe2d2eb2152f6dcca7d6a57e7733380b57c4d8fbb69c8c9ea8df3'
 });
 

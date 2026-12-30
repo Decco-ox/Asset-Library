@@ -136,13 +136,17 @@ def inspect_scene(precise=True):
     scene.frame_set(scene.frame_start)
     metrics['fingerprints']['evaluated']=stable(sample)
     return metrics
-def glb(target):
+def glb(target, preview=False):
     finished(ops.export_scene.gltf(filepath=str(target),export_format='GLB',export_animations=True,export_animation_mode='ACTIONS',
         export_frame_range=False,export_force_sampling=True,export_yup=True,export_apply=False,
-        export_all_influences=True,export_morph=True,export_extras=True,export_tangents=True))
+        export_all_influences=True,export_morph=True,export_extras=True,export_tangents=True,use_renderable=preview))
 def run():
     src=safe(job['entry']) if job.get('entry') else None
     if job.get('texture'):job['texture']=str(safe(job['texture']))
+    if mode=='PreviewLevels':
+        import preview_lod
+        info,levels=preview_lod.generate(src,OUT,job.get('profile','generic'))
+        return {'blender':bpy.app.version_string,'writer':list(bpy.app.version_file),'mode':mode,'info':info,'levels':levels}
     load(src)
     result={'blender':bpy.app.version_string,'writer':list(bpy.app.version_file),'mode':mode}
     if mode=='Render':
@@ -169,7 +173,7 @@ def run():
             path_mode='COPY',embed_textures=True,bake_anim_use_all_actions=False,use_mesh_modifiers=True))
     elif mode=='GLB':glb(OUT/'model.glb')
     if mode not in ('FBX','GLB'):
-        try:glb(OUT/'preview.glb')
+        try:glb(OUT/'preview.glb',preview=True)
         except Exception as e:
             if mode=='Preview':raise
             result['previewError']=str(e)[:500]

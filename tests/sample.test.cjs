@@ -59,3 +59,36 @@ test('Legacy application guards cover every drive letter', { skip: process.platf
   assert.equal(new Set(entries).size, 26);
   for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') assert(entries.includes(letter + ':\\Asset Library'));
 });
+
+test('Hart House display has all baked colours and no render-hidden collision guides', () => {
+  const file=path.resolve(__dirname,'../samples/hart-house/preview.glb');
+  const bytes=fs.readFileSync(file);
+  const gltf=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
+  const visual=gltf.nodes.filter(n=>Number.isInteger(n.mesh));
+  assert.equal(visual.length,105);
+  assert.equal(gltf.materials.length,28);
+  assert.equal(gltf.textures.length,28);
+  assert(gltf.materials.every(m=>Number.isInteger(m.pbrMetallicRoughness?.baseColorTexture?.index)));
+  assert.equal(gltf.asset.extras.assetLibraryPreview.excludedRenderHiddenMeshes.length,66);
+  assert(visual.every(n=>!n.name.startsWith('COL_')));
+  assert.equal(hash(fs.readFileSync(path.resolve(__dirname,'../samples/hart-house/HartHouse.blend'))),approved['HartHouse.blend']);
+  assert.equal(hash(fs.readFileSync(path.resolve(__dirname,'../samples/hart-house/HartHouse.fbx'))),approved['HartHouse.fbx']);
+});
+
+test('Published Hart House JPEGs have no EXIF/XMP or comments',()=>{
+  const {cleanJpeg}=require('../tools/jpeg-safe.cjs');
+  const bytes=fs.readFileSync(path.resolve(__dirname,'../samples/hart-house/preview.glb'));
+  const length=bytes.readUInt32LE(12),doc=JSON.parse(bytes.subarray(20,20+length)),bin=bytes.subarray(28+length);
+  assert.equal(doc.images.length,28);
+  for(const image of doc.images){
+    assert.equal(image.mimeType,'image/jpeg');assert.equal(image.uri,undefined);
+    const view=doc.bufferViews[image.bufferView],start=view.byteOffset||0;
+    const data=bin.subarray(start,start+view.byteLength),cleaned=cleanJpeg(data);
+    assert.equal(cleaned.removed,0);assert.deepEqual(cleaned.data,data);
+  }
+  const metadata=Buffer.from([0xff,0xfe,0,6,65,66,67,68]);
+  const v=doc.bufferViews[doc.images[0].bufferView],data=bin.subarray(v.byteOffset,v.byteOffset+v.byteLength);
+  const injected=Buffer.concat([data.subarray(0,2),metadata,data.subarray(2)]);
+  assert.deepEqual(cleanJpeg(injected).data,data);
+  assert.throws(()=>cleanJpeg(Buffer.concat([data,Buffer.from([1])])),/trailing/);
+});

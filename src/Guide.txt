@@ -1,5 +1,5 @@
 ASSET LIBRARY 2
-Windows x64  /  2.0.0-preview.4.1  /  Local edition
+Windows x64  /  2.0.0-preview.4.3  /  Local edition
 
 Start with Asset Library 2.exe at the top of the installation folder. Keep App,
 Blender, Settings and Library together. No account, internet connection or
@@ -9,7 +9,7 @@ synchronised folder. Access rights and long paths can affect background jobs.
 
 This build opens a separate local library with one sample, Hart House.
 Select its card to orbit the model. History contains the native Blender scene
-and an FBX version. The preview and thumbnail belong to the same asset.
+and an FBX version. The preview and thumbnail belong to the same asset. The interactive Hart House display has baked UV colour maps; Blender bump, lighting and native shaders may look different. Existing copies retain their previously sealed previews until a compatible display is attached separately.
 This sample uses copies with identifying file paths removed. The FBX reader
 flags material compatibility for review in the intended host application.
 
@@ -80,6 +80,10 @@ can split at seams. Review the validation result, skins and shading before
 choosing a copy. Unrelated warnings may remain. Keep native masters.
 
 PREVIEW AND INSPECT
+Use Studio > Build preview detail levels to create display-only Basic and
+Standard views for supported static models. Full is the default. Auto is
+optional and chooses an existing measured level; it never edits the source.
+The readout shows triangle count and loaded file size, not frame rate.
 
 Select a card for its preview. Choose View in 3D on a still, double-click the
 card to enlarge, and use Escape to return. Drag to orbit or choose Pan or Zoom.

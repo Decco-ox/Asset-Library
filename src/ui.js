@@ -1,3 +1,4 @@
+import {cardGeometry,scrollProjection,visibleRows} from './catalogue-layout.js'
 import {$,html,icon,button,field,select,check,options,pair,size,number,date,media,call,safe,toast,menu,closeMenu,dialog,confirmAction,report,showError,announce} from './dom.js'
 import * as preview from './preview.js'
 import {workflows} from './workflows.js'
@@ -141,25 +142,16 @@ function card(el,r){
   }else preview.requestThumbnail(r,el)
 }
 function geometry(){
-  const full=grid.clientWidth, gap=Math.round(parseFloat(getComputedStyle(document.body).getPropertyValue('--render-gap'))||9)
-  const columns=s.view==='list'?1:Math.max(1,Math.floor((full+gap)/(Number($('scale').value)+gap)))
-  const w=(full-gap*(columns-1))/columns,h=s.view==='list'?65:Math.round(Math.min(w*(innerHeight<=795?.88:.94),285))+(innerWidth>=1550?59:52)
-  return {gap,w,h,columns,stride:h+gap}
+  const gap=Math.round(parseFloat(getComputedStyle(document.body).getPropertyValue('--render-gap'))||9)
+  return cardGeometry({width:grid.clientWidth,gap,list:s.view==='list',cardWidth:Number($('scale').value),windowHeight:innerHeight,windowWidth:innerWidth})
 }
-// Chromium caps a single element's height. Keep the scrollbar bounded even
-// at high DPI and project just the visible rows into that physical space.
 function viewport({columns,stride,gap}=geometry()){
-  const height=Math.max(0,Math.ceil(s.total/columns)*stride-gap)
-  const track=Math.min(height,8000000)
   const style=getComputedStyle(grid),pad=(parseFloat(style.marginTop)||0)+(parseFloat(style.marginBottom)||0)
-  const visible=scroller.clientHeight,range=Math.max(0,track+pad-visible)
-  const extent=Math.max(0,height+pad-visible)
-  const scale=range&&height>track?extent/range:1
-  const top=()=>{
-    const y=scroller.scrollTop
-    return scale===1?y:y>=range-1?extent:Math.max(0,Math.round(y*scale))
-  }
-  const seek=y=>{scroller.scrollTop=Math.min(extent,Math.max(0,y))/scale}
+  const visible=scroller.clientHeight
+  const projection=scrollProjection({total:s.total,columns,stride,gap,pad,visible})
+  const {track,extent,scale}=projection
+  const top=()=>projection.logicalTop(scroller.scrollTop)
+  const seek=y=>{scroller.scrollTop=projection.physicalTop(y)}
   const apply=()=>{
     grid.style.height=track+'px'
     grid.style.overflow=scale>1?'clip':''
@@ -175,8 +167,7 @@ function paint(){
   v.apply()
   const y=v.top(),shift=y-scroller.scrollTop
   s.cols=columns
-  const first=Math.max(0,Math.floor(y/stride)-1)*columns
-  const last=Math.min(s.total,(Math.ceil((y+v.visible)/stride)+2)*columns)
+  const {first,last}=visibleRows({top:y,visible:v.visible,stride,columns,total:s.total})
   const old=new Map(Array.from(grid.children,c=>[Number(c.dataset.index),c]))
   for(let i=first;i<last;i++){
     const r=s.rows.get(i)

@@ -51,6 +51,13 @@
     </div>
     <button id="viewModes" class="bare" aria-label="Preview modes and model information" title="Shading, UVs, hierarchy and display model" data-icon="layers" hidden></button>
     <button type="button" id="stopTurn" hidden>Stop turntable</button>
+    <div id="previewDetail" role="group" aria-label="Preview detail level" hidden>
+      <button type="button" data-detail="basic" aria-pressed="false" aria-label="Basic detail">Basic</button>
+      <button type="button" data-detail="standard" aria-pressed="false" aria-label="Standard detail">Std</button>
+      <button type="button" data-detail="full" aria-pressed="true" aria-label="Full detail">Full</button>
+        <button type="button" data-detail="auto" aria-pressed="false" aria-label="Automatic detail">Auto</button>
+        <span id="previewStats" aria-live="polite"></span>
+    </div>
     <div id="viewRole" hidden></div>
     <button id="expand" class="bare" title="Expand preview" aria-label="Expand preview" data-icon="expand"></button>
     <div id="viewCaption" hidden></div>

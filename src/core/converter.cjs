@@ -4,6 +4,8 @@ const {fs,f,path,clock,canon,id,hash,key,check,at,resolveChecked,logical,stamp,c
 const {ext}=require('./resolver.cjs');
 const {onlySource}=require('./library.cjs');
 const {inspectAsync}=require('./inspect.cjs');
+const {currentFull,checkStaticInput,checkOutputValidation}=require('./preview-levels.cjs');
+const {checkGLTF}=require('./validate.cjs');
 const workerDir=path.resolve(__dirname,'../worker');
 const readable=new Set(['blend','obj','fbx','glb','gltf','stl','ply','abc','bvh','dae','usd','usda','usdc','usdz']);
 function logTail(file,limit=65536){
@@ -26,7 +28,7 @@ async function runTask(lib,h,request,prepare) {
   writeNew(at(job,'.job'),'');
   const input=fresh(at(job,'input')),out=fresh(at(job,'output')),folder=fresh(at(input,'package'));
   try{
-    for(const n of ['task.py','studio.py','native_render.py'])await copyStable(path.join(workerDir,n),at(input,n));
+    for(const n of ['task.py','studio.py','native_render.py','preview_lod.py','preview_image.py'])await copyStable(path.join(workerDir,n),at(input,n));
     await prepare(folder);
     writeNew(at(input,'request.json'),JSON.stringify(request));
     h.check();h.stage('Blender · '+request.mode);
@@ -98,10 +100,51 @@ function options(mode,o={}){
   check(['Preview','Inspect','Master','GLB','FBX'].includes(mode),'Unsupported studio operation');
   return {};
 }
+// Preview-only LODs are generated in the existing restricted Blender worker.
+// A failed or cancelled build cannot replace an existing detail level.
+async function buildPreviewLevels(lib,detail,h){
+  const {asset:{id:asset},revision:r}=detail,rev=r.id,full=currentFull(detail);
+  check(full&&!full.problem&&full.bytes<=100*1024**2,'Build a verified, self-contained GLB preview under 100 MB first');
+  const source=lib.blobs.path(full.hash);
+  await verify(source,full,h);
+  const inspected=await inspectAsync(source,h,'glb'),before=inspected.info;
+  // The fast structural inspector is not the Khronos validator. Require both.
+  const sourceValidation=await checkGLTF(source,[],[],h);
+  checkStaticInput(before,sourceValidation);
+  const task=await runTask(lib,h,{mode:'PreviewLevels',entry:'full.glb',profile:['11907b79ef91b4c0d37856b87feb9c4fda6d04a51b2d2d2c17e4cf0cee1f76fd','75e0263b16483ffd41c0408fb001a38393fbcb6524d29220d948b50ae86ab4ca'].includes(full.hash)?'hart-house':'generic'},async folder=>copyStable(source,at(folder,'full.glb'),full,h));
+  try{
+    const records=[];
+    for(const name of ['basic','standard']){
+      const file=resolveChecked(at(task.out,name+'.glb'),'file'),readback=await lib.plan(file,{trusted:true},h),out=readback.info;
+      check(out.playable&&!out.invalid&&out.validation?.errors===0&&!out.skins&&!out.actions?.length,'Generated '+name+' preview failed validation: '+JSON.stringify({issues:readback.issues,validation:out.validation,playable:out.playable,invalid:out.invalid,skins:out.skins,actions:out.actions}).slice(0,1200));
+      checkOutputValidation(sourceValidation,out.validation);
+      check(out.triangles>0&&out.triangles<before.triangles,'Generated '+name+' did not reduce geometry');
+      if(before.textures)check(out.textures>0,'Generated preview lost all textures');
+      const measured=task.report.levels?.find(x=>x.level===name);
+      const dims=task.report.info?.bounds,target=measured?.info?.bounds;
+      check(Array.isArray(dims)&&Array.isArray(target)&&dims.length===3&&target.length===3&&target.every((x,i)=>Number.isFinite(x)&&Math.abs(x-dims[i])<=Math.max(.02,Math.abs(dims[i])*.06)),'LOD changed the overall model dimensions');
+      const fileStamp=stamp(file);
+      check(fileStamp.bytes<full.bytes,'LOD file did not become smaller than Full');
+      const geometryGain=1-out.triangles/before.triangles, sizeGain=1-fileStamp.bytes/full.bytes;
+      check(geometryGain>=(name==='basic'?.1:.05)||sizeGain>=(name==='basic'?.2:.1),'No meaningful '+name+' reduction; this model retains Full');
+      records.push({role:'lod-'+name,file,fileStamp,report:{mode:'PreviewLevels',level:name,fullHash:full.hash,sourceSeal:r.seal,triangles:out.triangles,textures:out.textures,fullTriangles:before.triangles,fullBytes:full.bytes,worker:measured,validation:out.validation}});
+    }
+    check(records[0].report.triangles<records[1].report.triangles&&records[0].fileStamp.bytes<records[1].fileStamp.bytes,'Basic must be smaller and no more complex than Standard');
+    await lib.checkSeal(asset,rev);
+    check(currentFull(lib.detail(asset,rev))?.hash===full.hash,'Full preview changed during generation. Build again.');
+    for(const item of records)item.blob=await lib.blobs.add(item.file,h.dir,item.fileStamp,h);
+    const result={id:asset,rev,message:'Basic and Standard preview levels built. Full and originals unchanged.',levels:records.map(x=>x.report)};
+    h.check();lib.write('worker',{mode:'PreviewLevels',asset,rev},()=>{
+      for(const item of records)lib.registerOutput(rev,item.role,item.blob,'glb',item.report);
+      lib.receipt(rev,'preview levels',{sourceSeal:r.seal,fullHash:full.hash,levels:result.levels});h.finish(result);
+    });return result;
+  }finally{await task.cleanup()}
+}
 async function worker(lib,params,h){
   const {asset,rev,mode}=params,create=['Primitive','Effect'].includes(mode);
   const detail=create?null:await lib.checkSeal(asset,rev);
   const r=detail?.revision;
+  if(mode==='PreviewLevels'){check(detail&&r.kind==='model','Select a model');return buildPreviewLevels(lib,detail,h)}
   if(!create){
     check(readable.has(r.ext),'No Blender reader for this file');
     check(!r.info.invalid,'Source format could not be safely inspected. Export the exact package for review.');
